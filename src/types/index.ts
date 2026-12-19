@@ -178,17 +178,6 @@ export interface SentrySDKResponse {
   /** Tip message */
   message: string
 }
-/** Http request extension configuration*/
-export interface RequestExternalOptions {
-  /** Maximum number of retry requests */
-  maxRetries?: number
-  /** Retry request delay time */
-  retryDelay?: number
-}
-/** Custom Http response error object */
-export interface CustomResponseError extends Error {
-  status?: number
-}
 /** The global scope object */
 export interface SentryScope {
   /** set user information */

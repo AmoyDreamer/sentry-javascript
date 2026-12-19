@@ -16,7 +16,6 @@ import type {
   ExceptionOptions,
   StackTraceFrameItem,
   BreadcrumbItem,
-  RequestOptions,
   SentryScope,
   ConfigureScopeCallback
 } from './types/index'
@@ -33,34 +32,33 @@ import type { StackFrame } from 'error-stack-parser'
 const allowLogLevels = ['fatal', 'error', 'warning', 'info', 'debug']
 /** Breadcrumb types allowed to be set */
 const allowBreadcrumbTypes = ['default', 'debug', 'error', 'navigation', 'http', 'info', 'query', 'user']
-/** The regular expression of Sentry DSN */
-const dsnReg = /^(?:(\w+):)\/\/(?:(\w+)(?::(\w+))?@)([\w.-]+)(?::(\d+))?\/(.+)/
 /** The regular expression of Sentry project version number */
 const releaseReg = /^.+@\d+\.\d+\.\d+$/
-/** Sentry SDK version */
-const sdkVersion = '1.0.1'
+/** Injected by Rollup from package.json for all distribution formats. */
+declare const sdkVersion: string
+const maxBreadcrumbs = 100
 /** Sentry SDK name */
 const sdkName = 'sentry.javascript.browser'
 /** Sentry SDK basic initialization configuration */
-const basicOptions: BasicInitOptions = {
+const defaultOptions: BasicInitOptions = {
   dsn: '',// Sentry log service DSN.
   enabled: true,// Whether to allow data to be reported.
   debug: false,// Whether to enable debug mode.
   platform: 'javascript',// A string representing the platform the SDK is submitting from.
   level: 'error',// Log level, the available values are "fatal" | "error" | "warning" | "info" | "debug".
-  serverName: window.location.hostname,// Identifies the host from which the event was recorded.
+  serverName: typeof window === 'undefined' ? '' : window.location.hostname,// Identifies the host from which the event was recorded.
   environment: 'production',// Environments that send log data, default value is "production".
   envelope: true,// Whether to use the envelope interface to report data.
   release: ''// Version number, suggested format my-project-name@1.0.0.
 }
+let basicOptions = { ...defaultOptions }
+let initialized = false
 /** Initialized Sentry scope user basic configuration */
 const initUserOptions: UserOptions = {
   ip_address: '{{auto}}'// User ip address, where the default is automatically obtained by the server.
 }
 /** Sentry scope user configuration */
-let userOptions: UserOptions = {
-  ...initUserOptions
-}
+let userOptions: UserOptions | null = null
 /** Sentry scope tags configuration */
 let tagOptions: TagOptions = {}
 /** Sentry scope extra information configuration */
@@ -69,38 +67,26 @@ let extraOptions: ExtraOptions = {}
 let optionalLevel = ''
 /** Sentry scope breadcrumbs configuration */
 let breadcrumbRecords: BreadcrumbItem[] = []
-/**
- * @method Get request configuration
- */
-function getRequestOptions(): RequestOptions {
-  return {
-    method: 'GET',
-    url: window.location.href,
-    headers: {
-      Referer: window.document.referrer,
-      'User-Agent': window.navigator.userAgent
-    }
-  }
+// Without a stable ID there is no safe way to associate two profiles.
+function changesAccount(user: UserOptions | null): boolean {
+  if (!userOptions) return false
+  const id = user?.id
+  const stable = typeof id === 'string' ? id.trim().length > 0 : Number.isFinite(id)
+  return !stable || id !== userOptions.id
 }
-/**
- * @method Set user information
- * @document https://develop.sentry.dev/sdk/event-payloads/user/
- */
-function setUser(options: UserOptions | null) {
-  if (typeof options !== 'object') {
-    basicOptions.debug && outputMsg('Method "setUser" must pass a object parameter, please check again!', 'error')
+
+function setUser(user: UserOptions | null) {
+  if (user !== null && !isObject(user)) {
+    basicOptions.debug && outputMsg('setUser expects a user object or null', 'error')
     return
   }
-  if (options) {
-    userOptions = {
-      ...userOptions,
-      ...options
-    }
-  } else {
-    userOptions = {
-      ...initUserOptions
-    }
+  const isolated = changesAccount(user)
+  if (!user || isolated) {
+    clearTagOptions()
+    clearExtraOptions()
+    clearBreadcrumbs()
   }
+  userOptions = user && { ...(isolated ? null : userOptions), ...user }
 }
 /**
  * @method Set tags
@@ -199,6 +185,7 @@ function addBreadcrumb(breadcrumb: BreadcrumbItem) {
     basicOptions.debug && outputMsg('The option parameter "timestamp" in the method "addBreadcrumb" must be a valid string or number value, please check again!', 'error')
     return
   }
+  if (breadcrumbRecords.length >= maxBreadcrumbs) breadcrumbRecords.shift()
   breadcrumbRecords.push({
     type,
     category,
@@ -207,14 +194,6 @@ function addBreadcrumb(breadcrumb: BreadcrumbItem) {
     level,
     timestamp
   })
-}
-/**
- * @method Clear scope user configuration
- */
-function clearUserOptions() {
-  userOptions = {
-    ...initUserOptions
-  }
 }
 /**
  * @method Clear scope tag configuration
@@ -247,7 +226,7 @@ function clear() {
   // Clear scope log level
   clearLevel()
   // Clear scope user configuration
-  clearUserOptions()
+  userOptions = null
   // Clear scope tag configuration
   clearTagOptions()
   // Clear scope extra configuration
@@ -280,23 +259,23 @@ export function configureScope(callback: ConfigureScopeCallback) {
  * @method Initializing Sentry SDK
  */
 export function init(options: SentryInitOptions) {
-  // Illegal configuration item object parameter
-  if (!isObject(options)) {
-    basicOptions.debug && outputMsg('Method "init" must pass a object value, please check again!', 'error')
+  const dsn = isObject(options) && typeof options.dsn === 'string' ? options.dsn : ''
+  const parsed = parseDSN(dsn)
+  // Scope set before the first init is allowed. Scope set during an invalid
+  // configuration cannot be attributed to the next project.
+  if (initialized && basicOptions.dsn !== dsn) {
+    clear()
+    basicOptions = { ...defaultOptions, enabled: basicOptions.enabled }
+  }
+  initialized = true
+  // An invalid reconfiguration must not keep sending to the previous project.
+  basicOptions.dsn = parsed ? dsn : ''
+  if (!parsed) {
+    if (options?.enabled === false) basicOptions.enabled = false
+    basicOptions.debug && outputMsg('Please provide a valid Sentry DSN', 'error')
     return
   }
-  // Illegal dsn parameter
-  if (typeof options.dsn !== 'string') {
-    basicOptions.debug && outputMsg('Method "init" must pass the value of "dsn" on options params, please check again!', 'error')
-    return
-  }
-  // Illegal dsn format
-  if (!dsnReg.test(options.dsn)) {
-    basicOptions.debug && outputMsg('"dsn" must be a valid value, please check again!', 'error')
-    return
-  }
-  // Set dsn
-  basicOptions.dsn = options.dsn
+  apiOptions = parsed
   // Valid enabled parameter value
   if (typeof options.enabled === 'boolean') {
     basicOptions.enabled = options.enabled
@@ -323,39 +302,49 @@ export function init(options: SentryInitOptions) {
     basicOptions.release = options.release
   }
 }
-/**
- * @method Parse DSN address
- */
-function parseDSN(): ApiOptions {
-  const matches: string[] | null = dsnReg.exec(basicOptions.dsn)
-  const nodes = matches ? matches.slice(1) : []
-  // const [protocol, publicKey, _ = '', host, port = '', projectId] = nodes
-  const protocol = nodes[0]
-  const publicKey = nodes[1]
-  const host = nodes[3]
-  const port = nodes[4] || ''
-  const projectId = nodes[5]
-  return {
-    uri: `${protocol}://${host}${port}/api/`,
-    publicKey: publicKey,
-    projectId: projectId
+let apiOptions: ApiOptions
+
+function parseDSN(dsn: string): ApiOptions | null {
+  try {
+    const url = new URL(dsn)
+    const path = url.pathname.replace(/\/+$/, '')
+    const prefix = path.slice(0, path.lastIndexOf('/') + 1)
+    const projectId = path.slice(prefix.length)
+    if (!['http:', 'https:'].includes(url.protocol) || !url.username ||
+        !/^[\w-]+$/.test(projectId) || url.search || url.hash) return null
+    return {
+      uri: url.origin + prefix + 'api/',
+      publicKey: decodeURIComponent(url.username),
+      projectId
+    }
+  } catch {
+    return null
   }
 }
-/**
- * @method Get API address
- */
+
 function getAPIAddress(): string {
-  const key: string = basicOptions.envelope ? 'envelope' : 'store'
-  const basicRequestOptions: ApiOptions  = parseDSN()
-  const url = `${basicRequestOptions.uri}${basicRequestOptions.projectId}/${key}/?sentry_version=7&sentry_client=${sdkName}${sdkVersion}&sentry_key=${basicRequestOptions.publicKey}`
-  return url
+  const key = basicOptions.envelope ? 'envelope' : 'store'
+  const { uri, publicKey, projectId } = apiOptions
+  return `${uri}${projectId}/${key}/?sentry_version=7&sentry_client=${sdkName}/${sdkVersion}&sentry_key=${encodeURIComponent(publicKey)}`
 }
-/**
- * @method Get breadcrumbs configuration
- */
-function getBreadcrumbs(data: any): BreadcrumbItem[] {
-  return Array.isArray(data) && data.length > 0 ? data : breadcrumbRecords
+
+// Both protocols must apply the same identity and default request policy.
+function getContext({ user, request, tags, extra, breadcrumbs }: SentryCaptureOptions) {
+  const isolated = user !== undefined && changesAccount(user)
+  const page = new URL(window.location.href)
+  return {
+    user: { ...initUserOptions, ...(isolated ? null : userOptions), ...user },
+    request: deepMerge({ method: 'GET', url: page.origin + page.pathname }, request || {}),
+    tags: { ...(isolated ? {} : tagOptions), ...tags },
+    extra: deepMerge(isolated ? {} : extraOptions, extra || {}),
+    breadcrumbs: Array.isArray(breadcrumbs) && breadcrumbs.length ? breadcrumbs : (isolated ? [] : breadcrumbRecords)
+  }
 }
+// Keep integer precision in custom context without modifying the caller's data.
+function serializeEvent(event: StoreApiOptions | EnvelopeApiOptions): string {
+  return JSON.stringify(event, (_, value) => typeof value === 'bigint' ? String(value) : value)
+}
+
 /**
  * @method Get store interface request configuration
  */
@@ -367,11 +356,7 @@ function getStoreOptions(options: SentryCaptureOptions) : UploadRequestOptions {
   }
   // Deconstruct configuration items that need to be handled independently
   const {
-    user = {},
-    request = {},
-    tags = {},
-    extra = {},
-    breadcrumbs = [],
+    user, request, tags, extra, breadcrumbs,
     level,
     ...restOptions
   } = options
@@ -383,27 +368,17 @@ function getStoreOptions(options: SentryCaptureOptions) : UploadRequestOptions {
     environment: basicOptions.environment,
     release: basicOptions.release,
     timestamp: new Date().toISOString(),
-    user: {
-      ...userOptions,
-      ...user
-    },
+    ...getContext({ user, request, tags, extra, breadcrumbs }),
     sdk: {
       name: sdkName,
       version: sdkVersion
     },
-    request: deepMerge(getRequestOptions(), request),
-    tags: {
-      ...tagOptions,
-      ...tags
-    },
-    extra: deepMerge(extraOptions, extra),
-    breadcrumbs: getBreadcrumbs(breadcrumbs),
     ...restOptions
   }
   return {
     url: getAPIAddress(),
     headers: headers,
-    payload: JSON.stringify(payload)
+    payload: serializeEvent(payload)
   }
 }
 /**
@@ -413,11 +388,7 @@ function getStoreOptions(options: SentryCaptureOptions) : UploadRequestOptions {
 function getEnvelopeOptions(options: SentryCaptureOptions): UploadRequestOptions {
   // Deconstruct configuration items that need to be handled independently
   const {
-    user = {},
-    request = {},
-    tags = {},
-    extra = {},
-    breadcrumbs = [],
+    user, request, tags, extra, breadcrumbs,
     type = 'event',
     level,
     event_id = '',
@@ -432,17 +403,7 @@ function getEnvelopeOptions(options: SentryCaptureOptions): UploadRequestOptions
     environment: basicOptions.environment,
     release: basicOptions.release,
     type: type,
-    user: {
-      ...userOptions,
-      ...user
-    },
-    request: deepMerge(getRequestOptions(), request),
-    tags: {
-      ...tagOptions,
-      ...tags
-    },
-    extra: deepMerge(extraOptions, extra),
-    breadcrumbs: getBreadcrumbs(breadcrumbs),
+    ...getContext({ user, request, tags, extra, breadcrumbs }),
     ...restOptions
   }
   const payloadHeaders: EnvelopePayloadHeaderOptions = {
@@ -456,7 +417,7 @@ function getEnvelopeOptions(options: SentryCaptureOptions): UploadRequestOptions
   const payloadItem: EnvelopePayloadItemOptions = {
     type: type
   }
-  const payload: string = JSON.stringify(payloadHeaders) + '\n' + JSON.stringify(payloadItem) + '\n' + JSON.stringify(targetPayload) + '\n'
+  const payload: string = JSON.stringify(payloadHeaders) + '\n' + JSON.stringify(payloadItem) + '\n' + serializeEvent(targetPayload) + '\n'
   return {
     url: getAPIAddress(),
     headers: headers,
@@ -467,22 +428,20 @@ function getEnvelopeOptions(options: SentryCaptureOptions): UploadRequestOptions
  * @method Upload logs to the server
  */
 async function uploadLog(options: SentryCaptureOptions) {
-  const requestOptions: UploadRequestOptions = basicOptions.envelope ? getEnvelopeOptions(options) : getStoreOptions(options)
-  const url = requestOptions.url
-  const headers: HttpHeader = requestOptions.headers
-  const payload = requestOptions.payload
+  let requestOptions: UploadRequestOptions
+  try {
+    requestOptions = basicOptions.envelope ? getEnvelopeOptions(options) : getStoreOptions(options)
+  } catch {
+    return getBadRequestResponse('Could not serialize event')
+  }
   // The uploaded log content exceeds the size limit
-  if (isOversized(payload)) {
+  if (isOversized(requestOptions.payload)) {
     const res = getResponseByCode(HTTP_STATUS_PAYLOAY_TOO_LARGE)
     basicOptions.debug && outputMsg(res.message, 'error')
     return Promise.resolve(res)
   }
   // Sending relevant data to the server
-  return request(url, {
-    method: 'POST',
-    headers: headers,
-    body: payload
-  })
+  return request(requestOptions)
   .then(parseResponse)
   .catch(parseError)
 }
@@ -571,27 +530,33 @@ export function captureException(err: Error, options?: SentryCaptureOptions) {
     basicOptions.debug && outputMsg(errMsg, 'error')
     return Promise.resolve(getBadRequestResponse(errMsg))
   }
-  // Parsing to get the stack
-  const stackFrames: StackFrame[] = ErrorStackParser.parse(err)
+  // Some browsers and manually created errors provide no parseable stack.
+  let stackFrames: StackFrame[]
+  try {
+    stackFrames = ErrorStackParser.parse(err)
+  } catch {
+    stackFrames = []
+  }
   let frames: StackTraceFrameItem[] = []
   // Formatting stack information if a stack exists
   if (stackFrames.length > 0) {
-    frames = stackFrames.map((item: StackFrame) => ({
-      function: item.functionName || '',
-      filename: item.fileName || '',
-      abs_path: item.fileName || '',
-      lineno: item.lineNumber,
-      colno: item.columnNumber,
-      in_app: true
-    }))
+    frames = stackFrames.map((item: StackFrame) => {
+      const filename = (item.fileName || '').split(/[?#]/)[0]
+      return {
+        function: item.functionName || '',
+        filename,
+        abs_path: filename,
+        lineno: item.lineNumber,
+        colno: item.columnNumber,
+        in_app: true
+      }
+    })
   }
   const exceptionOption: ExceptionOptions = {
     values: [{
       type: err.name,
       value: err.message,
-      stacktrace: {
-        frames
-      }
+      ...(frames.length > 0 && { stacktrace: { frames } })
     }]
   }
   // If there is no optional configuration, send directly data.

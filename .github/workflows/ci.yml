@@ -1,0 +1,34 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --registry=https://registry.npmjs.org --replace-registry-host=always
+      - run: npm run typecheck
+      - run: npm run build
+      - run: git diff --exit-code -- cjs esm dist
+      - run: npm test
+      - name: Check the installed tarball in an empty project
+        run: |
+          consumer="$(mktemp -d)"
+          archive="$(npm pack --ignore-scripts --silent --pack-destination "$consumer")"
+          cp test/sdk.test.mjs "$consumer/"
+          cp test-fixtures/consumer.ts "$consumer/use.mts"
+          cp test-fixtures/consumer.ts "$consumer/use.cts"
+          cd "$consumer"
+          echo '{"private":true}' > package.json
+          npm install --ignore-scripts --no-audit "./$archive"
+          node --test --test-timeout=5000 sdk.test.mjs
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --module node16 --moduleResolution node16 --strict --noEmit use.mts use.cts

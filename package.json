@@ -15,8 +15,18 @@
     }
   },
   "types": "./esm/index.d.ts",
+  "files": [
+    "dist/index.js",
+    "esm/index.js",
+    "esm/index.d.ts",
+    "cjs/index.js",
+    "cjs/index.d.ts",
+    "cjs/package.json",
+    "CHANGELOG.md"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test --test-timeout=5000",
+    "typecheck": "tsc --noEmit",
     "watch": "rollup -c --watch",
     "build": "cross-env NODE_ENV=production rollup -c",
     "prepare": "husky install"

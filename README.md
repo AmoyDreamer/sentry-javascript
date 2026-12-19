@@ -1,6 +1,39 @@
 # sentry-javascript
 A generic Javascript SDK based on [Self-Hosted Sentry](https://develop.sentry.dev/self-hosted/).
 
+## Local build and compatibility
+
+These notes describe the source checkout. Published 1.0.3 builds predate the fixes below.
+The SDK targets browsers. Use the package root for ESM and CommonJS, or load
+`dist/index.js` as a browser script. Each distribution has its own module scope.
+Initialize and capture through the same instance.
+
+- Provide an HTTP(S) DSN with a public key and project ID. A reverse proxy prefix
+  and explicit port are supported, e.g. `https://key@logs.example.org:9000/team/42`.
+  Reusing the same DSN preserves omitted settings. Changing the DSN clears
+  the scope and resets the environment, release, debug and envelope settings
+  to their defaults unless supplied again. An invalid DSN stops uploads.
+  The next valid initialization discards scope added while the DSN was invalid.
+  If uploads were explicitly disabled, use `enabled: true` to resume them.
+- To update part of a profile, include the same stable ID in every call to
+  `setUser`. A stable ID is a nonblank string or a finite number, including 0.
+  The numeric ID `0` and the string ID `"0"` are distinct. A different or
+  missing stable ID replaces the previous profile and clears breadcrumbs,
+  extras and tags. Set the user before adding account-specific context.
+  Call `setUser(null)` to sign out. A per-event user follows the same
+  identity rules for that event only and leaves the saved scope unchanged.
+- Default request metadata contains the method and page origin/path. Query strings,
+  fragments, the referrer and user agent are omitted from this metadata. Stack
+  frame file names also omit query strings and fragments. Review any sensitive
+  path segments and explicitly supplied data, including messages, URLs and extras.
+- Scope history retains the most recent 100 breadcrumbs. Keep individual entries
+  small and call `clearBreadcrumbs()` when they are no longer needed.
+- Exclude this SDK's Store and Envelope URLs from HTTP logging wrappers that
+  report to the same SDK. Logging its own requests can cause recursive uploads.
+- An exception without a readable stack still reports its name and message.
+  BigInts serialize as decimal strings. Cyclic data returns a local code 400.
+  Remove cyclic scope values before capturing another event.
+
 ## Install
 
 ### Using unpkg CDN
@@ -41,7 +74,6 @@ Sentry.init({
 #### CommonJS
 ```js
 const Sentry = require('sentry-javascript')
-// const Sentry = require('sentry-javascript/cjs')
 
 Sentry.init({
   dsn: '_your_sentry_dsn'
@@ -83,11 +115,11 @@ The current operation must be performed after initialization.
 ```js
 Sentry.configureScope((scope) => {
   // for instance, add custom tags or inform Sentry about the currently authenticated user
-  scope.setTag('my-tag', 'my value')
   scope.setUser({
     id: '666',
     email: 'john.doe@example.com'
   })
+  scope.setTag('my-tag', 'my value')
 })
 ```
 
@@ -106,7 +138,7 @@ Sentry.configureScope((scope) => {
 |---|---|---|---|---|
 | dsn | DSN for the Sentry logging service, the DSN tells the SDK where to send the events (available through the configuration backend).| string | ✅ | - |
 | enabled | Whether to allow data to be reported. | boolean | ❌ | true |
-| debug | If debugging is enabled, the SDK will attempt to print out useful debugging information if something goes wrong while sending an event. Although enabling debug mode does not cause any security issues, it is usually not recommended to enable debug mode in production environments. | boolean | ❌ | false |
+| debug | If debugging is enabled, the SDK will attempt to print out useful debugging information if something goes wrong while sending an event. Keep debugging off in production. | boolean | ❌ | false |
 | envelope | Whether to use the envelope interface to report data, see [Envelopes](https://develop.sentry.dev/sdk/envelopes/) and [Store Endpoint](https://develop.sentry.dev/sdk/store/) for details. | boolean | ❌ | true |
 | environment | Environments that send log data, a version can be associated with multiple environments to separate them in the user interface (e.g. staging vs prod or other similar comparisons). | string | ❌ | production |
 | release | Version number, suggested format **my-project-name@1.0.0**. | string | ❌ | - |
@@ -347,8 +379,21 @@ The predefined SDK envelope is essentially a data of type object, and the follow
 | 400 | Bad request. Usually it is some call and passed parameter error that causes. |
 | 413 | Request content too large. For example, if the data sent is too large, the current SDK limits it to a maximum of **20MB**. |
 | 429 | Too many requests. It is usually the service itself that responds because the concurrent load is too high. |
-| 500 | Network errors. Usually some network connection problems, such as request timeouts. |
+| 500 | Network errors, timeouts, invalid JSON acknowledgements or HTTP 500. Inspect the message to distinguish them. |
 | 10001 | The current SDK is set to disable sending data. |
+
+Both transports use a 10-second deadline per attempt, including the response
+body. A network failure or timeout before receiving HTTP status, or an HTTP
+5xx, allows one retry after one second. Retries reuse the same request body
+and any supplied `event_id`. If the server accepts a request but the response
+never arrives, delivery can still be duplicated.
+
+After a 4xx the SDK returns the HTTP status without retrying. After a 2xx
+it never repeats the upload, even if reading the response fails. HTTP 204
+and an empty JSON object (`{}`) succeed with null data. Other 2xx responses
+must return JSON with a nonblank
+string `id`. A missing or unreadable acknowledgement returns code 500. The
+event may already have been stored.
 
 ### How to open the envelope properly to get the data
 
@@ -389,6 +434,25 @@ const status = await getCaptureStatus()
 console.log('current data capture is ' + status)
 // output `current data capture is success`
 ```
+
+## Development
+
+Use Node.js 24. The lockfile pins versions and integrities. The registry override
+downloads those same packages from npm. Installation scripts are disabled to
+avoid modifying local Git hooks.
+
+```sh
+npm ci --ignore-scripts --no-audit --registry=https://registry.npmjs.org --replace-registry-host=always
+npm run typecheck
+npm run build
+npm test
+npm pack --dry-run --ignore-scripts
+```
+
+Tests load the built files with simulated browser APIs and send no live events.
+The CI workflow also installs the tarball in an empty project, runs the same
+tests there and checks TypeScript consumers in both module formats. Rebuild
+after changing the package version so emitted events report that version.
 
 ## License
 sentry-javascript is [MIT licensed](https://github.com/AmoyDreamer/sentry-javascript/blob/master/LICENSE).
