@@ -399,7 +399,7 @@ function sendXHR(_ref2) {
 
 // Only retry failed transfers and server errors. A successful upload with a
 // malformed acknowledgement must not be posted a second time.
-function request(options) {
+function request(options, canRetry) {
   return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
     var send, attempt, _yield$send, status, body, result;
     return _regeneratorRuntime().wrap(function _callee3$(_context3) {
@@ -464,10 +464,16 @@ function request(options) {
             return setTimeout(resolve, RETRY_DELAY);
           });
         case 33:
+          if (canRetry()) {
+            _context3.next = 35;
+            break;
+          }
+          throw _context3.t1;
+        case 35:
           attempt++;
           _context3.next = 2;
           break;
-        case 36:
+        case 38:
         case "end":
           return _context3.stop();
       }
@@ -819,6 +825,7 @@ var defaultOptions = {
 
 var basicOptions = Object.assign({}, defaultOptions);
 var initialized = false;
+var uploadGeneration = 0;
 /** Initialized Sentry scope user basic configuration */
 var initUserOptions = {
   ip_address: '{{auto}}' // User ip address, where the default is automatically obtained by the server.
@@ -1030,6 +1037,8 @@ function configureScope(callback) {
 function init(options) {
   var dsn = isObject(options) && typeof options.dsn === 'string' ? options.dsn : '';
   var parsed = parseDSN(dsn);
+  // Restoring the original DSN or re-enabling uploads must not revive old retries.
+  if (!parsed || basicOptions.dsn !== dsn || options.enabled === false) uploadGeneration++;
   // Scope set before the first init is allowed. Scope set during an invalid
   // configuration cannot be attributed to the next project.
   if (initialized && basicOptions.dsn !== dsn) {
@@ -1226,33 +1235,36 @@ function getEnvelopeOptions(options) {
  */
 function uploadLog(options) {
   return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-    var requestOptions, res;
+    var generation, requestOptions, res;
     return _regeneratorRuntime().wrap(function _callee4$(_context4) {
       while (1) switch (_context4.prev = _context4.next) {
         case 0:
-          _context4.prev = 0;
+          generation = uploadGeneration;
+          _context4.prev = 1;
           requestOptions = basicOptions.envelope ? getEnvelopeOptions(options) : getStoreOptions(options);
-          _context4.next = 7;
+          _context4.next = 8;
           break;
-        case 4:
-          _context4.prev = 4;
-          _context4.t0 = _context4["catch"](0);
+        case 5:
+          _context4.prev = 5;
+          _context4.t0 = _context4["catch"](1);
           return _context4.abrupt("return", getBadRequestResponse('Could not serialize event'));
-        case 7:
+        case 8:
           if (!isOversized(requestOptions.payload)) {
-            _context4.next = 11;
+            _context4.next = 12;
             break;
           }
           res = getResponseByCode(HTTP_STATUS_PAYLOAY_TOO_LARGE);
           basicOptions.debug && outputMsg(res.message, 'error');
           return _context4.abrupt("return", Promise.resolve(res));
-        case 11:
-          return _context4.abrupt("return", request(requestOptions).then(parseResponse)["catch"](parseError));
         case 12:
+          return _context4.abrupt("return", request(requestOptions, function () {
+            return generation === uploadGeneration;
+          }).then(parseResponse)["catch"](parseError));
+        case 13:
         case "end":
           return _context4.stop();
       }
-    }, _callee4, null, [[0, 4]]);
+    }, _callee4, null, [[1, 5]]);
   }));
 }
 /**

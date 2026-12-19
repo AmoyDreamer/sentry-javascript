@@ -53,6 +53,7 @@ const defaultOptions: BasicInitOptions = {
 }
 let basicOptions = { ...defaultOptions }
 let initialized = false
+let uploadGeneration = 0
 /** Initialized Sentry scope user basic configuration */
 const initUserOptions: UserOptions = {
   ip_address: '{{auto}}'// User ip address, where the default is automatically obtained by the server.
@@ -261,6 +262,8 @@ export function configureScope(callback: ConfigureScopeCallback) {
 export function init(options: SentryInitOptions) {
   const dsn = isObject(options) && typeof options.dsn === 'string' ? options.dsn : ''
   const parsed = parseDSN(dsn)
+  // Restoring the original DSN or re-enabling uploads must not revive old retries.
+  if (!parsed || basicOptions.dsn !== dsn || options.enabled === false) uploadGeneration++
   // Scope set before the first init is allowed. Scope set during an invalid
   // configuration cannot be attributed to the next project.
   if (initialized && basicOptions.dsn !== dsn) {
@@ -428,6 +431,7 @@ function getEnvelopeOptions(options: SentryCaptureOptions): UploadRequestOptions
  * @method Upload logs to the server
  */
 async function uploadLog(options: SentryCaptureOptions) {
+  const generation = uploadGeneration
   let requestOptions: UploadRequestOptions
   try {
     requestOptions = basicOptions.envelope ? getEnvelopeOptions(options) : getStoreOptions(options)
@@ -441,7 +445,7 @@ async function uploadLog(options: SentryCaptureOptions) {
     return Promise.resolve(res)
   }
   // Sending relevant data to the server
-  return request(requestOptions)
+  return request(requestOptions, () => generation === uploadGeneration)
   .then(parseResponse)
   .catch(parseError)
 }

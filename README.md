@@ -15,6 +15,8 @@ Initialize and capture through the same instance.
   to their defaults unless supplied again. An invalid DSN stops uploads.
   The next valid initialization discards scope added while the DSN was invalid.
   If uploads were explicitly disabled, use `enabled: true` to resume them.
+  Disabling uploads or changing the DSN cancels pending retries, even if you
+  restore the previous settings. Requests already sent can still complete.
 - To update part of a profile, include the same stable ID in every call to
   `setUser`. A stable ID is a nonblank string or a finite number, including 0.
   The numeric ID `0` and the string ID `"0"` are distinct. A different or

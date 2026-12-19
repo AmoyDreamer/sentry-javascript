@@ -278,6 +278,53 @@ for (const mode of ['XHR', 'fetch']) {
     })
   }
 
+  const disabled = { dsn, enabled: false }
+  const invalid = { dsn: 'invalid' }
+  const otherProject = { dsn: 'https://key@logs.invalid/43' }
+  for (const [change, updates] of [
+    ['disabling uploads', [disabled]],
+    ['an invalid DSN', [invalid]],
+    ['switching projects', [otherProject]],
+    ['disabling and re-enabling uploads', [disabled, { dsn, enabled: true }]],
+    ['restoring an invalidated DSN', [invalid, { dsn }]],
+    ['switching projects and back', [otherProject, { dsn }]]
+  ]) {
+    test(mode + ' skips a pending retry after ' + change, async t => {
+      t.mock.timers.enable({ apis: ['setTimeout'] })
+      transport(mode, () => ({ status: calls.length === 1 ? 503 : 200 }))
+      const pending = sdk.captureMessage('old event')
+      await new Promise(resolve => setImmediate(resolve))
+      for (const options of updates) sdk.init(options)
+      t.mock.timers.tick(1000)
+      const result = await pending
+      assert.equal(calls.length, 1)
+      assert.deepEqual(result, { code: 503, data: null, message: 'HTTP 503' })
+    })
+  }
+
+  test(mode + ' preserves a pending retry on the same enabled DSN', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    transport(mode, () => ({ status: calls.length === 1 ? 503 : 200 }))
+    const event_id = '0123456789ab4def8123456789abcdef'
+    const pending = sdk.captureMessage('retry', { event_id })
+    await new Promise(resolve => setImmediate(resolve))
+    sdk.init({ dsn, enabled: true })
+    t.mock.timers.tick(1000)
+    assert.equal((await pending).code, 0)
+    assert.equal(calls.length, 2)
+    assert.equal(calls[1].url, calls[0].url)
+    assert.equal(calls[1].body, calls[0].body)
+    assert.equal(JSON.parse(calls[1].body.split('\n')[0]).event_id, event_id)
+  })
+
+  test(mode + ' accepts an in-flight success after disabling uploads', async () => {
+    transport(mode, () => ({}))
+    const pending = sdk.captureMessage('already sent')
+    sdk.init(disabled)
+    assert.equal((await pending).data.id, 'sent')
+    assert.equal(calls.length, 1)
+  })
+
   test(mode + ' times out stalled requests and terminates retries', async t => {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     transport(mode, () => ({ timeout: true }))

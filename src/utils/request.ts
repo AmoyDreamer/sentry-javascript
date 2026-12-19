@@ -8,7 +8,7 @@ import { TransportError } from './response'
 
 // Only retry failed transfers and server errors. A successful upload with a
 // malformed acknowledgement must not be posted a second time.
-export async function request(options: UploadRequestOptions) {
+export async function request(options: UploadRequestOptions, canRetry: () => boolean) {
   const send = isSupportedFetch() ? sendFetch : sendXHR
   for (let attempt = 0; ; attempt++) {
     try {
@@ -32,6 +32,7 @@ export async function request(options: UploadRequestOptions) {
     } catch (error) {
       if (attempt >= MAX_RETRIES || !(error instanceof TransportError) || !error.retryable) throw error
       await new Promise(resolve => setTimeout(resolve, RETRY_DELAY))
+      if (!canRetry()) throw error
     }
   }
 }
