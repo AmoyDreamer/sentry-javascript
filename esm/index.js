@@ -1,8 +1,21 @@
 var _errorMessages;
+function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) keys.push(key); return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
+function _defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, _toPropertyKey(descriptor.key), descriptor); } }
+function _createClass(Constructor, protoProps, staticProps) { if (protoProps) _defineProperties(Constructor.prototype, protoProps); if (staticProps) _defineProperties(Constructor, staticProps); Object.defineProperty(Constructor, "prototype", { writable: false }); return Constructor; }
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function"); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, writable: true, configurable: true } }); Object.defineProperty(subClass, "prototype", { writable: false }); if (superClass) _setPrototypeOf(subClass, superClass); }
+function _createSuper(Derived) { var hasNativeReflectConstruct = _isNativeReflectConstruct(); return function _createSuperInternal() { var Super = _getPrototypeOf(Derived), result; if (hasNativeReflectConstruct) { var NewTarget = _getPrototypeOf(this).constructor; result = Reflect.construct(Super, arguments, NewTarget); } else { result = Super.apply(this, arguments); } return _possibleConstructorReturn(this, result); }; }
+function _possibleConstructorReturn(self, call) { if (call && (_typeof(call) === "object" || typeof call === "function")) { return call; } else if (call !== void 0) { throw new TypeError("Derived constructors may only return object or undefined"); } return _assertThisInitialized(self); }
+function _assertThisInitialized(self) { if (self === void 0) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return self; }
+function _wrapNativeSuper(Class) { var _cache = typeof Map === "function" ? new Map() : undefined; _wrapNativeSuper = function _wrapNativeSuper(Class) { if (Class === null || !_isNativeFunction(Class)) return Class; if (typeof Class !== "function") { throw new TypeError("Super expression must either be null or a function"); } if (typeof _cache !== "undefined") { if (_cache.has(Class)) return _cache.get(Class); _cache.set(Class, Wrapper); } function Wrapper() { return _construct(Class, arguments, _getPrototypeOf(this).constructor); } Wrapper.prototype = Object.create(Class.prototype, { constructor: { value: Wrapper, enumerable: false, writable: true, configurable: true } }); return _setPrototypeOf(Wrapper, Class); }; return _wrapNativeSuper(Class); }
+function _construct(Parent, args, Class) { if (_isNativeReflectConstruct()) { _construct = Reflect.construct.bind(); } else { _construct = function _construct(Parent, args, Class) { var a = [null]; a.push.apply(a, args); var Constructor = Function.bind.apply(Parent, a); var instance = new Constructor(); if (Class) _setPrototypeOf(instance, Class.prototype); return instance; }; } return _construct.apply(null, arguments); }
+function _isNativeReflectConstruct() { if (typeof Reflect === "undefined" || !Reflect.construct) return false; if (Reflect.construct.sham) return false; if (typeof Proxy === "function") return true; try { Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); return true; } catch (e) { return false; } }
+function _isNativeFunction(fn) { return Function.toString.call(fn).indexOf("[native code]") !== -1; }
+function _setPrototypeOf(o, p) { _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf(o, p) { o.__proto__ = p; return o; }; return _setPrototypeOf(o, p); }
+function _getPrototypeOf(o) { _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf(o) { return o.__proto__ || Object.getPrototypeOf(o); }; return _getPrototypeOf(o); }
 function _defineProperty(obj, key, value) { key = _toPropertyKey(key); if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
 function _toPropertyKey(arg) { var key = _toPrimitive(arg, "string"); return _typeof(key) === "symbol" ? key : String(key); }
 function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input === null) return input; var prim = input[Symbol.toPrimitive]; if (prim !== undefined) { var res = prim.call(input, hint || "default"); if (_typeof(res) !== "object") return res; throw new TypeError("@@toPrimitive must return a primitive value."); } return (hint === "string" ? String : Number)(input); }
-function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return exports; }; var exports = {}, Op = Object.prototype, hasOwn = Op.hasOwnProperty, defineProperty = Object.defineProperty || function (obj, key, desc) { obj[key] = desc.value; }, $Symbol = "function" == typeof Symbol ? Symbol : {}, iteratorSymbol = $Symbol.iterator || "@@iterator", asyncIteratorSymbol = $Symbol.asyncIterator || "@@asyncIterator", toStringTagSymbol = $Symbol.toStringTag || "@@toStringTag"; function define(obj, key, value) { return Object.defineProperty(obj, key, { value: value, enumerable: !0, configurable: !0, writable: !0 }), obj[key]; } try { define({}, ""); } catch (err) { define = function define(obj, key, value) { return obj[key] = value; }; } function wrap(innerFn, outerFn, self, tryLocsList) { var protoGenerator = outerFn && outerFn.prototype instanceof Generator ? outerFn : Generator, generator = Object.create(protoGenerator.prototype), context = new Context(tryLocsList || []); return defineProperty(generator, "_invoke", { value: makeInvokeMethod(innerFn, self, context) }), generator; } function tryCatch(fn, obj, arg) { try { return { type: "normal", arg: fn.call(obj, arg) }; } catch (err) { return { type: "throw", arg: err }; } } exports.wrap = wrap; var ContinueSentinel = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var IteratorPrototype = {}; define(IteratorPrototype, iteratorSymbol, function () { return this; }); var getProto = Object.getPrototypeOf, NativeIteratorPrototype = getProto && getProto(getProto(values([]))); NativeIteratorPrototype && NativeIteratorPrototype !== Op && hasOwn.call(NativeIteratorPrototype, iteratorSymbol) && (IteratorPrototype = NativeIteratorPrototype); var Gp = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(IteratorPrototype); function defineIteratorMethods(prototype) { ["next", "throw", "return"].forEach(function (method) { define(prototype, method, function (arg) { return this._invoke(method, arg); }); }); } function AsyncIterator(generator, PromiseImpl) { function invoke(method, arg, resolve, reject) { var record = tryCatch(generator[method], generator, arg); if ("throw" !== record.type) { var result = record.arg, value = result.value; return value && "object" == _typeof(value) && hasOwn.call(value, "__await") ? PromiseImpl.resolve(value.__await).then(function (value) { invoke("next", value, resolve, reject); }, function (err) { invoke("throw", err, resolve, reject); }) : PromiseImpl.resolve(value).then(function (unwrapped) { result.value = unwrapped, resolve(result); }, function (error) { return invoke("throw", error, resolve, reject); }); } reject(record.arg); } var previousPromise; defineProperty(this, "_invoke", { value: function value(method, arg) { function callInvokeWithMethodAndArg() { return new PromiseImpl(function (resolve, reject) { invoke(method, arg, resolve, reject); }); } return previousPromise = previousPromise ? previousPromise.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(innerFn, self, context) { var state = "suspendedStart"; return function (method, arg) { if ("executing" === state) throw new Error("Generator is already running"); if ("completed" === state) { if ("throw" === method) throw arg; return doneResult(); } for (context.method = method, context.arg = arg;;) { var delegate = context.delegate; if (delegate) { var delegateResult = maybeInvokeDelegate(delegate, context); if (delegateResult) { if (delegateResult === ContinueSentinel) continue; return delegateResult; } } if ("next" === context.method) context.sent = context._sent = context.arg;else if ("throw" === context.method) { if ("suspendedStart" === state) throw state = "completed", context.arg; context.dispatchException(context.arg); } else "return" === context.method && context.abrupt("return", context.arg); state = "executing"; var record = tryCatch(innerFn, self, context); if ("normal" === record.type) { if (state = context.done ? "completed" : "suspendedYield", record.arg === ContinueSentinel) continue; return { value: record.arg, done: context.done }; } "throw" === record.type && (state = "completed", context.method = "throw", context.arg = record.arg); } }; } function maybeInvokeDelegate(delegate, context) { var methodName = context.method, method = delegate.iterator[methodName]; if (undefined === method) return context.delegate = null, "throw" === methodName && delegate.iterator["return"] && (context.method = "return", context.arg = undefined, maybeInvokeDelegate(delegate, context), "throw" === context.method) || "return" !== methodName && (context.method = "throw", context.arg = new TypeError("The iterator does not provide a '" + methodName + "' method")), ContinueSentinel; var record = tryCatch(method, delegate.iterator, context.arg); if ("throw" === record.type) return context.method = "throw", context.arg = record.arg, context.delegate = null, ContinueSentinel; var info = record.arg; return info ? info.done ? (context[delegate.resultName] = info.value, context.next = delegate.nextLoc, "return" !== context.method && (context.method = "next", context.arg = undefined), context.delegate = null, ContinueSentinel) : info : (context.method = "throw", context.arg = new TypeError("iterator result is not an object"), context.delegate = null, ContinueSentinel); } function pushTryEntry(locs) { var entry = { tryLoc: locs[0] }; 1 in locs && (entry.catchLoc = locs[1]), 2 in locs && (entry.finallyLoc = locs[2], entry.afterLoc = locs[3]), this.tryEntries.push(entry); } function resetTryEntry(entry) { var record = entry.completion || {}; record.type = "normal", delete record.arg, entry.completion = record; } function Context(tryLocsList) { this.tryEntries = [{ tryLoc: "root" }], tryLocsList.forEach(pushTryEntry, this), this.reset(!0); } function values(iterable) { if (iterable) { var iteratorMethod = iterable[iteratorSymbol]; if (iteratorMethod) return iteratorMethod.call(iterable); if ("function" == typeof iterable.next) return iterable; if (!isNaN(iterable.length)) { var i = -1, next = function next() { for (; ++i < iterable.length;) if (hasOwn.call(iterable, i)) return next.value = iterable[i], next.done = !1, next; return next.value = undefined, next.done = !0, next; }; return next.next = next; } } return { next: doneResult }; } function doneResult() { return { value: undefined, done: !0 }; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, defineProperty(Gp, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), defineProperty(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, toStringTagSymbol, "GeneratorFunction"), exports.isGeneratorFunction = function (genFun) { var ctor = "function" == typeof genFun && genFun.constructor; return !!ctor && (ctor === GeneratorFunction || "GeneratorFunction" === (ctor.displayName || ctor.name)); }, exports.mark = function (genFun) { return Object.setPrototypeOf ? Object.setPrototypeOf(genFun, GeneratorFunctionPrototype) : (genFun.__proto__ = GeneratorFunctionPrototype, define(genFun, toStringTagSymbol, "GeneratorFunction")), genFun.prototype = Object.create(Gp), genFun; }, exports.awrap = function (arg) { return { __await: arg }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, asyncIteratorSymbol, function () { return this; }), exports.AsyncIterator = AsyncIterator, exports.async = function (innerFn, outerFn, self, tryLocsList, PromiseImpl) { void 0 === PromiseImpl && (PromiseImpl = Promise); var iter = new AsyncIterator(wrap(innerFn, outerFn, self, tryLocsList), PromiseImpl); return exports.isGeneratorFunction(outerFn) ? iter : iter.next().then(function (result) { return result.done ? result.value : iter.next(); }); }, defineIteratorMethods(Gp), define(Gp, toStringTagSymbol, "Generator"), define(Gp, iteratorSymbol, function () { return this; }), define(Gp, "toString", function () { return "[object Generator]"; }), exports.keys = function (val) { var object = Object(val), keys = []; for (var key in object) keys.push(key); return keys.reverse(), function next() { for (; keys.length;) { var key = keys.pop(); if (key in object) return next.value = key, next.done = !1, next; } return next.done = !0, next; }; }, exports.values = values, Context.prototype = { constructor: Context, reset: function reset(skipTempReset) { if (this.prev = 0, this.next = 0, this.sent = this._sent = undefined, this.done = !1, this.delegate = null, this.method = "next", this.arg = undefined, this.tryEntries.forEach(resetTryEntry), !skipTempReset) for (var name in this) "t" === name.charAt(0) && hasOwn.call(this, name) && !isNaN(+name.slice(1)) && (this[name] = undefined); }, stop: function stop() { this.done = !0; var rootRecord = this.tryEntries[0].completion; if ("throw" === rootRecord.type) throw rootRecord.arg; return this.rval; }, dispatchException: function dispatchException(exception) { if (this.done) throw exception; var context = this; function handle(loc, caught) { return record.type = "throw", record.arg = exception, context.next = loc, caught && (context.method = "next", context.arg = undefined), !!caught; } for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i], record = entry.completion; if ("root" === entry.tryLoc) return handle("end"); if (entry.tryLoc <= this.prev) { var hasCatch = hasOwn.call(entry, "catchLoc"), hasFinally = hasOwn.call(entry, "finallyLoc"); if (hasCatch && hasFinally) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } else if (hasCatch) { if (this.prev < entry.catchLoc) return handle(entry.catchLoc, !0); } else { if (!hasFinally) throw new Error("try statement without catch or finally"); if (this.prev < entry.finallyLoc) return handle(entry.finallyLoc); } } } }, abrupt: function abrupt(type, arg) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc <= this.prev && hasOwn.call(entry, "finallyLoc") && this.prev < entry.finallyLoc) { var finallyEntry = entry; break; } } finallyEntry && ("break" === type || "continue" === type) && finallyEntry.tryLoc <= arg && arg <= finallyEntry.finallyLoc && (finallyEntry = null); var record = finallyEntry ? finallyEntry.completion : {}; return record.type = type, record.arg = arg, finallyEntry ? (this.method = "next", this.next = finallyEntry.finallyLoc, ContinueSentinel) : this.complete(record); }, complete: function complete(record, afterLoc) { if ("throw" === record.type) throw record.arg; return "break" === record.type || "continue" === record.type ? this.next = record.arg : "return" === record.type ? (this.rval = this.arg = record.arg, this.method = "return", this.next = "end") : "normal" === record.type && afterLoc && (this.next = afterLoc), ContinueSentinel; }, finish: function finish(finallyLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.finallyLoc === finallyLoc) return this.complete(entry.completion, entry.afterLoc), resetTryEntry(entry), ContinueSentinel; } }, "catch": function _catch(tryLoc) { for (var i = this.tryEntries.length - 1; i >= 0; --i) { var entry = this.tryEntries[i]; if (entry.tryLoc === tryLoc) { var record = entry.completion; if ("throw" === record.type) { var thrown = record.arg; resetTryEntry(entry); } return thrown; } } throw new Error("illegal catch attempt"); }, delegateYield: function delegateYield(iterable, resultName, nextLoc) { return this.delegate = { iterator: values(iterable), resultName: resultName, nextLoc: nextLoc }, "next" === this.method && (this.arg = undefined), ContinueSentinel; } }, exports; }
 function _toConsumableArray(arr) { return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(o, minLen) { if (!o) return; if (typeof o === "string") return _arrayLikeToArray(o, minLen); var n = Object.prototype.toString.call(o).slice(8, -1); if (n === "Object" && o.constructor) n = o.constructor.name; if (n === "Map" || n === "Set") return Array.from(o); if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen); }
@@ -10,6 +23,8 @@ function _iterableToArray(iter) { if (typeof Symbol !== "undefined" && iter[Symb
 function _arrayWithoutHoles(arr) { if (Array.isArray(arr)) return _arrayLikeToArray(arr); }
 function _arrayLikeToArray(arr, len) { if (len == null || len > arr.length) len = arr.length; for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i]; return arr2; }
 function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (obj) { return typeof obj; } : function (obj) { return obj && "function" == typeof Symbol && obj.constructor === Symbol && obj !== Symbol.prototype ? "symbol" : typeof obj; }, _typeof(obj); }
+var sdkVersion = "1.0.3";
+
 /******************************************************************************
 Copyright (c) Microsoft Corporation.
 
@@ -160,29 +175,6 @@ var getDataSizeString = function getDataSizeString(val) {
   }
 };
 
-/**
- * @method Whether or not the native fetch method is supported
- */
-function isNativeFetch(func) {
-  return func && /^function fetch\(\)\s+\{\s+\[native code\]\s+\}$/.test(func.toString());
-}
-/**
- * @method Determine if fetch is supported
- */
-function isSupportedFetch() {
-  if (!window.fetch) return false;
-  try {
-    new Headers();
-    new Request('');
-    new Response();
-    return isNativeFetch(window.fetch);
-  } catch (e) {
-    return false;
-  }
-}
-
-/** http status - OK */
-var HTTP_STATUS_SUCCESS = 200;
 /** http status - Bad Request */
 var HTTP_STATUS_BAD_REQUEST = 400;
 /** http status - Too Many Requests */
@@ -191,220 +183,18 @@ var HTTP_STATUS_TOO_MANY_REQUESTS = 429;
 var HTTP_STATUS_INTERNAL_SERVER_ERROR = 500;
 /** http status - Payload Too Large */
 var HTTP_STATUS_PAYLOAY_TOO_LARGE = 413;
-/** the collection of http status codes that disabled retry request */
-var DISABLE_RETRY_HTTP_STATUS_LIST = [HTTP_STATUS_BAD_REQUEST, HTTP_STATUS_TOO_MANY_REQUESTS];
 /** custom status code - Disable Log Upload */
 var CUSTOM_STATUS_DISABLE_UPLOAD_LOG = 10001;
 /** http request - Maximum number of retries */
 var MAX_RETRIES = 1;
 /** http request - Delayed retry request time (in ms) */
 var RETRY_DELAY = 1000;
+/** Deadline for each HTTP attempt, in milliseconds. */
+var REQUEST_TIMEOUT = 10000;
 
-/**
- * @method Support for retry fetch requests
- */
-function fetchWithRetry(url) {
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-  var externalOptions = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
-  return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-    var _this = this;
-    var retryCount, maxRetries, retryDelay, fetchPromise, retry;
-    return _regeneratorRuntime().wrap(function _callee3$(_context3) {
-      while (1) switch (_context3.prev = _context3.next) {
-        case 0:
-          retryCount = 0;
-          maxRetries = typeof externalOptions.maxRetries === 'number' ? externalOptions.maxRetries : MAX_RETRIES;
-          retryDelay = typeof externalOptions.retryDelay === 'number' ? externalOptions.retryDelay : RETRY_DELAY;
-          /**
-           * @method Fetch with state filtering, data parsing
-           */
-          fetchPromise = function fetchPromise() {
-            return __awaiter(_this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-              return _regeneratorRuntime().wrap(function _callee$(_context) {
-                while (1) switch (_context.prev = _context.next) {
-                  case 0:
-                    return _context.abrupt("return", fetch(url, options).then(function (response) {
-                      if (!response.ok) {
-                        var error = new Error("Failed with status ".concat(response.status));
-                        error.status = response.status;
-                        throw error;
-                      }
-                      return response.json();
-                    }));
-                  case 1:
-                  case "end":
-                    return _context.stop();
-                }
-              }, _callee);
-            }));
-          };
-          /**
-           * @method Retry request
-           */
-          retry = function retry() {
-            return __awaiter(_this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-              return _regeneratorRuntime().wrap(function _callee2$(_context2) {
-                while (1) switch (_context2.prev = _context2.next) {
-                  case 0:
-                    retryCount++;
-                    if (!(retryCount <= maxRetries)) {
-                      _context2.next = 5;
-                      break;
-                    }
-                    return _context2.abrupt("return", new Promise(function (resolve) {
-                      setTimeout(function () {
-                        // console.log(`Retrying ${url}... (attempt ${retryCount} of ${maxRetries})`)
-                        resolve(fetchPromise());
-                      }, retryDelay);
-                    }).then(function (retryResult) {
-                      return retryResult;
-                    })["catch"](function () {
-                      return retry();
-                    }));
-                  case 5:
-                    throw new Error("Max retries (".concat(maxRetries, ") exceeded for ").concat(url));
-                  case 6:
-                  case "end":
-                    return _context2.stop();
-                }
-              }, _callee2);
-            }));
-          };
-          return _context3.abrupt("return", fetchPromise()["catch"](function (err) {
-            if (err.status && DISABLE_RETRY_HTTP_STATUS_LIST.includes(err.status)) {
-              throw err;
-            }
-            return retry();
-          }));
-        case 6:
-        case "end":
-          return _context3.stop();
-      }
-    }, _callee3);
-  }));
-}
-
-/** A collection of allowed request methods */
-var allowMethods = ['GET', 'POST', 'HEAD', 'PUT', 'OPTIONS', 'DELETE', 'CONNECT'];
-/**
- * @method XMLHttpRequest with support for retry
- */
-function xhrWithRetry(url) {
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-  var externalOptions = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
-  return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee6() {
-    var _this2 = this;
-    var retryCount, maxRetries, retryDelay, headers, body, method, xhrPromise, retry;
-    return _regeneratorRuntime().wrap(function _callee6$(_context6) {
-      while (1) switch (_context6.prev = _context6.next) {
-        case 0:
-          retryCount = 0;
-          maxRetries = typeof externalOptions.maxRetries === 'number' ? externalOptions.maxRetries : MAX_RETRIES;
-          retryDelay = typeof externalOptions.retryDelay === 'number' ? externalOptions.retryDelay : RETRY_DELAY;
-          headers = isObject(options.headers) ? options.headers : {};
-          body = options.body;
-          method = typeof options.method === 'string' && allowMethods.includes(options.method) ? options.method : 'GET';
-          /**
-           * @method XMLHttpRequest with state filtering, data parsing, and Promise support
-           */
-          xhrPromise = function xhrPromise() {
-            return __awaiter(_this2, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-              return _regeneratorRuntime().wrap(function _callee4$(_context4) {
-                while (1) switch (_context4.prev = _context4.next) {
-                  case 0:
-                    return _context4.abrupt("return", new Promise(function (resolve, reject) {
-                      var xhr = new XMLHttpRequest();
-                      xhr.onerror = function (err) {
-                        return reject(err);
-                      };
-                      xhr.onload = function () {
-                        if (xhr.readyState === 4 && xhr.status === HTTP_STATUS_SUCCESS && xhr.response) {
-                          var res = JSON.parse(xhr.response);
-                          resolve(res);
-                        } else {
-                          var error = new Error("Failed with status ".concat(xhr.status));
-                          error.status = xhr.status;
-                          reject(error);
-                        }
-                      };
-                      xhr.open(method, url);
-                      for (var key in headers) {
-                        if (Object.prototype.hasOwnProperty.call(headers, key)) {
-                          xhr.setRequestHeader(key, headers[key]);
-                        }
-                      }
-                      xhr.send(body);
-                    }));
-                  case 1:
-                  case "end":
-                    return _context4.stop();
-                }
-              }, _callee4);
-            }));
-          };
-          /**
-           * @method Retry request
-           */
-          retry = function retry() {
-            return __awaiter(_this2, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee5() {
-              return _regeneratorRuntime().wrap(function _callee5$(_context5) {
-                while (1) switch (_context5.prev = _context5.next) {
-                  case 0:
-                    retryCount++;
-                    if (!(retryCount <= maxRetries)) {
-                      _context5.next = 5;
-                      break;
-                    }
-                    return _context5.abrupt("return", new Promise(function (resolve) {
-                      setTimeout(function () {
-                        // console.log(`Retrying ${url}... (attempt ${retryCount} of ${maxRetries})`)
-                        resolve(xhrPromise());
-                      }, retryDelay);
-                    }).then(function (retryResult) {
-                      return retryResult;
-                    })["catch"](function () {
-                      return retry();
-                    }));
-                  case 5:
-                    throw new Error("Max retries (".concat(maxRetries, ") exceeded for ").concat(url));
-                  case 6:
-                  case "end":
-                    return _context5.stop();
-                }
-              }, _callee5);
-            }));
-          };
-          return _context6.abrupt("return", xhrPromise()["catch"](function (err) {
-            if (err.status && DISABLE_RETRY_HTTP_STATUS_LIST.includes(err.status)) {
-              throw err;
-            }
-            return retry();
-          }));
-        case 9:
-        case "end":
-          return _context6.stop();
-      }
-    }, _callee6);
-  }));
-}
-
-/**
- * @method Http request
- */
-function request(url) {
-  var options = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
-  var externalOptions = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
-  return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-    return _regeneratorRuntime().wrap(function _callee7$(_context7) {
-      while (1) switch (_context7.prev = _context7.next) {
-        case 0:
-          return _context7.abrupt("return", isSupportedFetch() ? fetchWithRetry(url, options, externalOptions) : xhrWithRetry(url, options, externalOptions));
-        case 1:
-        case "end":
-          return _context7.stop();
-      }
-    }, _callee7);
-  }));
+// Older browsers without abortable fetch use XMLHttpRequest's native timeout.
+function isSupportedFetch() {
+  return typeof window.fetch === 'function' && typeof AbortController === 'function';
 }
 
 /** Error code prompt messages */
@@ -455,20 +245,240 @@ function parseResponse(res) {
     message: ''
   };
 }
-/**
- * @method Parse error
- */
-function parseError(err) {
-  var res = getInternalServerErrorResponse();
-  if (err.status && typeof err.status === 'number' && err.status < 1000) {
-    var msg = errorMessages[err.status];
-    // If a predefined error code is matched, the corresponding message is displayed.
-    if (msg) {
-      res.code = err.status;
-      res.message = msg;
-    }
+// Only expose messages generated by this SDK, never arbitrary response bodies.
+var TransportError = /*#__PURE__*/function (_Error) {
+  _inherits(TransportError, _Error);
+  var _super = _createSuper(TransportError);
+  function TransportError(status, message, retryable) {
+    var _this;
+    _classCallCheck(this, TransportError);
+    _this = _super.call(this, message);
+    _this.status = status;
+    _this.retryable = retryable;
+    return _this;
   }
-  return res;
+  return _createClass(TransportError);
+}( /*#__PURE__*/_wrapNativeSuper(Error));
+function parseError(err) {
+  if (!(err instanceof TransportError) || !err.status) return getInternalServerErrorResponse();
+  return {
+    code: err.status,
+    data: null,
+    message: err.status === 500 ? err.message : errorMessages[err.status] || err.message
+  };
+}
+function sendFetch(_ref) {
+  var url = _ref.url,
+    headers = _ref.headers,
+    payload = _ref.payload;
+  return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+    var _this2 = this;
+    var controller, received, timer, deadline, transfer;
+    return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+      while (1) switch (_context2.prev = _context2.next) {
+        case 0:
+          controller = new AbortController();
+          received = false;
+          deadline = new Promise(function (_, reject) {
+            timer = setTimeout(function () {
+              reject(new TransportError(500, received ? 'Response body timed out' : 'Request timed out', !received));
+              controller.abort();
+            }, REQUEST_TIMEOUT);
+          });
+          _context2.prev = 3;
+          // Keep the deadline active until the body has also been consumed.
+          transfer = window.fetch(url, {
+            method: 'POST',
+            headers: headers,
+            body: payload,
+            signal: controller.signal
+          }).then(function (res) {
+            return __awaiter(_this2, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
+              var body;
+              return _regeneratorRuntime().wrap(function _callee$(_context) {
+                while (1) switch (_context.prev = _context.next) {
+                  case 0:
+                    // After a 2xx the event may already be stored, even if reading fails.
+                    received = true;
+                    if (!(res.ok && res.status !== 204)) {
+                      _context.next = 7;
+                      break;
+                    }
+                    _context.next = 4;
+                    return res.text();
+                  case 4:
+                    _context.t0 = _context.sent;
+                    _context.next = 8;
+                    break;
+                  case 7:
+                    _context.t0 = '';
+                  case 8:
+                    body = _context.t0;
+                    return _context.abrupt("return", {
+                      status: res.status,
+                      body: body
+                    });
+                  case 10:
+                  case "end":
+                    return _context.stop();
+                }
+              }, _callee);
+            }));
+          });
+          _context2.next = 7;
+          return Promise.race([transfer, deadline]);
+        case 7:
+          return _context2.abrupt("return", _context2.sent);
+        case 10:
+          _context2.prev = 10;
+          _context2.t0 = _context2["catch"](3);
+          if (!(_context2.t0 instanceof TransportError)) {
+            _context2.next = 14;
+            break;
+          }
+          throw _context2.t0;
+        case 14:
+          throw new TransportError(500, received ? 'Could not read response body' : 'Network error', !received);
+        case 15:
+          _context2.prev = 15;
+          clearTimeout(timer);
+          return _context2.finish(15);
+        case 18:
+        case "end":
+          return _context2.stop();
+      }
+    }, _callee2, null, [[3, 10, 15, 18]]);
+  }));
+}
+function sendXHR(_ref2) {
+  var url = _ref2.url,
+    headers = _ref2.headers,
+    payload = _ref2.payload;
+  return new Promise(function (resolve, reject) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.timeout = REQUEST_TIMEOUT;
+    // On timeout/error XHR resets status to zero. Preserve any status we
+    // already received so request() can apply its normal HTTP retry policy.
+    var status = 0;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 2) status = xhr.status;
+    };
+    function interrupted(message) {
+      if (status === 204 || status >= 300) {
+        resolve({
+          status: status,
+          body: ''
+        });
+      } else {
+        reject(new TransportError(500, message, !status));
+      }
+    }
+    xhr.ontimeout = function () {
+      return interrupted(status ? 'Response body timed out' : 'Request timed out');
+    };
+    xhr.onabort = function () {
+      return reject(new TransportError(500, 'Request aborted', false));
+    };
+    xhr.onerror = function () {
+      return interrupted(status ? 'Could not read response body' : 'Network error');
+    };
+    xhr.onload = function () {
+      return resolve({
+        status: xhr.status,
+        body: xhr.response
+      });
+    };
+    for (var _i = 0, _Object$keys = Object.keys(headers); _i < _Object$keys.length; _i++) {
+      var key = _Object$keys[_i];
+      xhr.setRequestHeader(key, headers[key]);
+    }
+    xhr.send(payload);
+  });
+}
+
+// Only retry failed transfers and server errors. A successful upload with a
+// malformed acknowledgement must not be posted a second time.
+function request(options, canRetry) {
+  return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+    var send, attempt, _yield$send, status, body, result;
+    return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+      while (1) switch (_context3.prev = _context3.next) {
+        case 0:
+          send = isSupportedFetch() ? sendFetch : sendXHR;
+          attempt = 0;
+        case 2:
+          _context3.prev = 2;
+          _context3.next = 5;
+          return send(options);
+        case 5:
+          _yield$send = _context3.sent;
+          status = _yield$send.status;
+          body = _yield$send.body;
+          if (!(status < 200 || status >= 300)) {
+            _context3.next = 10;
+            break;
+          }
+          throw new TransportError(status, 'HTTP ' + status, !status || status >= 500);
+        case 10:
+          if (!(status === 204)) {
+            _context3.next = 12;
+            break;
+          }
+          return _context3.abrupt("return", null);
+        case 12:
+          result = void 0;
+          _context3.prev = 13;
+          result = JSON.parse(body);
+          _context3.next = 20;
+          break;
+        case 17:
+          _context3.prev = 17;
+          _context3.t0 = _context3["catch"](13);
+          throw new TransportError(500, 'Invalid JSON response', false);
+        case 20:
+          if (!(isObject(result) && Object.keys(result).length === 0)) {
+            _context3.next = 22;
+            break;
+          }
+          return _context3.abrupt("return", null);
+        case 22:
+          if (!(typeof (result === null || result === void 0 ? void 0 : result.id) !== 'string' || !result.id.trim())) {
+            _context3.next = 24;
+            break;
+          }
+          throw new TransportError(500, 'Missing event ID in response', false);
+        case 24:
+          return _context3.abrupt("return", result);
+        case 27:
+          _context3.prev = 27;
+          _context3.t1 = _context3["catch"](2);
+          if (!(attempt >= MAX_RETRIES || !(_context3.t1 instanceof TransportError) || !_context3.t1.retryable)) {
+            _context3.next = 31;
+            break;
+          }
+          throw _context3.t1;
+        case 31:
+          _context3.next = 33;
+          return new Promise(function (resolve) {
+            return setTimeout(resolve, RETRY_DELAY);
+          });
+        case 33:
+          if (canRetry()) {
+            _context3.next = 35;
+            break;
+          }
+          throw _context3.t1;
+        case 35:
+          attempt++;
+          _context3.next = 2;
+          break;
+        case 38:
+        case "end":
+          return _context3.stop();
+      }
+    }, _callee3, null, [[2, 27], [13, 17]]);
+  }));
 }
 var commonjsGlobal = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : typeof global !== 'undefined' ? global : typeof self !== 'undefined' ? self : {};
 var errorStackParserExports = {};
@@ -795,32 +805,33 @@ var ErrorStackParser = errorStackParserExports;
 var allowLogLevels = ['fatal', 'error', 'warning', 'info', 'debug'];
 /** Breadcrumb types allowed to be set */
 var allowBreadcrumbTypes = ['default', 'debug', 'error', 'navigation', 'http', 'info', 'query', 'user'];
-/** The regular expression of Sentry DSN */
-var dsnReg = /^(?:(\w+):)\/\/(?:(\w+)(?::(\w+))?@)([\w.-]+)(?::(\d+))?\/(.+)/;
 /** The regular expression of Sentry project version number */
 var releaseReg = /^.+@\d+\.\d+\.\d+$/;
-/** Sentry SDK version */
-var sdkVersion = '1.0.1';
+var maxBreadcrumbs = 100;
 /** Sentry SDK name */
 var sdkName = 'sentry.javascript.browser';
 /** Sentry SDK basic initialization configuration */
-var basicOptions = {
+var defaultOptions = {
   dsn: '',
   enabled: true,
   debug: false,
   platform: 'javascript',
   level: 'error',
-  serverName: window.location.hostname,
+  serverName: typeof window === 'undefined' ? '' : window.location.hostname,
   environment: 'production',
   envelope: true,
   release: '' // Version number, suggested format my-project-name@1.0.0.
 };
+
+var basicOptions = Object.assign({}, defaultOptions);
+var initialized = false;
+var uploadGeneration = 0;
 /** Initialized Sentry scope user basic configuration */
 var initUserOptions = {
   ip_address: '{{auto}}' // User ip address, where the default is automatically obtained by the server.
 };
 /** Sentry scope user configuration */
-var userOptions = Object.assign({}, initUserOptions);
+var userOptions = null;
 /** Sentry scope tags configuration */
 var tagOptions = {};
 /** Sentry scope extra information configuration */
@@ -829,33 +840,25 @@ var extraOptions = {};
 var optionalLevel = '';
 /** Sentry scope breadcrumbs configuration */
 var breadcrumbRecords = [];
-/**
- * @method Get request configuration
- */
-function getRequestOptions() {
-  return {
-    method: 'GET',
-    url: window.location.href,
-    headers: {
-      Referer: window.document.referrer,
-      'User-Agent': window.navigator.userAgent
-    }
-  };
+// Without a stable ID there is no safe way to associate two profiles.
+function changesAccount(user) {
+  if (!userOptions) return false;
+  var id = user === null || user === void 0 ? void 0 : user.id;
+  var stable = typeof id === 'string' ? id.trim().length > 0 : Number.isFinite(id);
+  return !stable || id !== userOptions.id;
 }
-/**
- * @method Set user information
- * @document https://develop.sentry.dev/sdk/event-payloads/user/
- */
-function setUser(options) {
-  if (_typeof(options) !== 'object') {
-    basicOptions.debug && outputMsg('Method "setUser" must pass a object parameter, please check again!', 'error');
+function setUser(user) {
+  if (user !== null && !isObject(user)) {
+    basicOptions.debug && outputMsg('setUser expects a user object or null', 'error');
     return;
   }
-  if (options) {
-    userOptions = Object.assign(Object.assign({}, userOptions), options);
-  } else {
-    userOptions = Object.assign({}, initUserOptions);
+  var isolated = changesAccount(user);
+  if (!user || isolated) {
+    clearTagOptions();
+    clearExtraOptions();
+    clearBreadcrumbs();
   }
+  userOptions = user && Object.assign(Object.assign({}, isolated ? null : userOptions), user);
 }
 /**
  * @method Set tags
@@ -958,6 +961,7 @@ function addBreadcrumb(breadcrumb) {
     basicOptions.debug && outputMsg('The option parameter "timestamp" in the method "addBreadcrumb" must be a valid string or number value, please check again!', 'error');
     return;
   }
+  if (breadcrumbRecords.length >= maxBreadcrumbs) breadcrumbRecords.shift();
   breadcrumbRecords.push({
     type: type,
     category: category,
@@ -966,12 +970,6 @@ function addBreadcrumb(breadcrumb) {
     level: level,
     timestamp: timestamp
   });
-}
-/**
- * @method Clear scope user configuration
- */
-function clearUserOptions() {
-  userOptions = Object.assign({}, initUserOptions);
 }
 /**
  * @method Clear scope tag configuration
@@ -1004,7 +1002,7 @@ function clear() {
   // Clear scope log level
   clearLevel();
   // Clear scope user configuration
-  clearUserOptions();
+  userOptions = null;
   // Clear scope tag configuration
   clearTagOptions();
   // Clear scope extra configuration
@@ -1037,23 +1035,27 @@ function configureScope(callback) {
  * @method Initializing Sentry SDK
  */
 function init(options) {
-  // Illegal configuration item object parameter
-  if (!isObject(options)) {
-    basicOptions.debug && outputMsg('Method "init" must pass a object value, please check again!', 'error');
+  var dsn = isObject(options) && typeof options.dsn === 'string' ? options.dsn : '';
+  var parsed = parseDSN(dsn);
+  // Restoring the original DSN or re-enabling uploads must not revive old retries.
+  if (!parsed || basicOptions.dsn !== dsn || options.enabled === false) uploadGeneration++;
+  // Scope set before the first init is allowed. Scope set during an invalid
+  // configuration cannot be attributed to the next project.
+  if (initialized && basicOptions.dsn !== dsn) {
+    clear();
+    basicOptions = Object.assign(Object.assign({}, defaultOptions), {
+      enabled: basicOptions.enabled
+    });
+  }
+  initialized = true;
+  // An invalid reconfiguration must not keep sending to the previous project.
+  basicOptions.dsn = parsed ? dsn : '';
+  if (!parsed) {
+    if ((options === null || options === void 0 ? void 0 : options.enabled) === false) basicOptions.enabled = false;
+    basicOptions.debug && outputMsg('Please provide a valid Sentry DSN', 'error');
     return;
   }
-  // Illegal dsn parameter
-  if (typeof options.dsn !== 'string') {
-    basicOptions.debug && outputMsg('Method "init" must pass the value of "dsn" on options params, please check again!', 'error');
-    return;
-  }
-  // Illegal dsn format
-  if (!dsnReg.test(options.dsn)) {
-    basicOptions.debug && outputMsg('"dsn" must be a valid value, please check again!', 'error');
-    return;
-  }
-  // Set dsn
-  basicOptions.dsn = options.dsn;
+  apiOptions = parsed;
   // Valid enabled parameter value
   if (typeof options.enabled === 'boolean') {
     basicOptions.enabled = options.enabled;
@@ -1080,38 +1082,56 @@ function init(options) {
     basicOptions.release = options.release;
   }
 }
-/**
- * @method Parse DSN address
- */
-function parseDSN() {
-  var matches = dsnReg.exec(basicOptions.dsn);
-  var nodes = matches ? matches.slice(1) : [];
-  // const [protocol, publicKey, _ = '', host, port = '', projectId] = nodes
-  var protocol = nodes[0];
-  var publicKey = nodes[1];
-  var host = nodes[3];
-  var port = nodes[4] || '';
-  var projectId = nodes[5];
-  return {
-    uri: "".concat(protocol, "://").concat(host).concat(port, "/api/"),
-    publicKey: publicKey,
-    projectId: projectId
-  };
+var apiOptions;
+function parseDSN(dsn) {
+  try {
+    var url = new URL(dsn);
+    var path = url.pathname.replace(/\/+$/, '');
+    var prefix = path.slice(0, path.lastIndexOf('/') + 1);
+    var projectId = path.slice(prefix.length);
+    if (!['http:', 'https:'].includes(url.protocol) || !url.username || !/^[\w-]+$/.test(projectId) || url.search || url.hash) return null;
+    return {
+      uri: url.origin + prefix + 'api/',
+      publicKey: decodeURIComponent(url.username),
+      projectId: projectId
+    };
+  } catch (_a) {
+    return null;
+  }
 }
-/**
- * @method Get API address
- */
 function getAPIAddress() {
   var key = basicOptions.envelope ? 'envelope' : 'store';
-  var basicRequestOptions = parseDSN();
-  var url = "".concat(basicRequestOptions.uri).concat(basicRequestOptions.projectId, "/").concat(key, "/?sentry_version=7&sentry_client=").concat(sdkName).concat(sdkVersion, "&sentry_key=").concat(basicRequestOptions.publicKey);
-  return url;
+  var _apiOptions = apiOptions,
+    uri = _apiOptions.uri,
+    publicKey = _apiOptions.publicKey,
+    projectId = _apiOptions.projectId;
+  return "".concat(uri).concat(projectId, "/").concat(key, "/?sentry_version=7&sentry_client=").concat(sdkName, "/").concat(sdkVersion, "&sentry_key=").concat(encodeURIComponent(publicKey));
 }
-/**
- * @method Get breadcrumbs configuration
- */
-function getBreadcrumbs(data) {
-  return Array.isArray(data) && data.length > 0 ? data : breadcrumbRecords;
+// Both protocols must apply the same identity and default request policy.
+function getContext(_ref3) {
+  var user = _ref3.user,
+    request = _ref3.request,
+    tags = _ref3.tags,
+    extra = _ref3.extra,
+    breadcrumbs = _ref3.breadcrumbs;
+  var isolated = user !== undefined && changesAccount(user);
+  var page = new URL(window.location.href);
+  return {
+    user: Object.assign(Object.assign(Object.assign({}, initUserOptions), isolated ? null : userOptions), user),
+    request: deepMerge({
+      method: 'GET',
+      url: page.origin + page.pathname
+    }, request || {}),
+    tags: Object.assign(Object.assign({}, isolated ? {} : tagOptions), tags),
+    extra: deepMerge(isolated ? {} : extraOptions, extra || {}),
+    breadcrumbs: Array.isArray(breadcrumbs) && breadcrumbs.length ? breadcrumbs : isolated ? [] : breadcrumbRecords
+  };
+}
+// Keep integer precision in custom context without modifying the caller's data.
+function serializeEvent(event) {
+  return JSON.stringify(event, function (_, value) {
+    return typeof value === 'bigint' ? String(value) : value;
+  });
 }
 /**
  * @method Get store interface request configuration
@@ -1123,42 +1143,39 @@ function getStoreOptions(options) {
     'Content-Type': 'application/json'
   };
   // Deconstruct configuration items that need to be handled independently
-  var _options$user = options.user,
-    user = _options$user === void 0 ? {} : _options$user,
-    _options$request = options.request,
-    request = _options$request === void 0 ? {} : _options$request,
-    _options$tags = options.tags,
-    tags = _options$tags === void 0 ? {} : _options$tags,
-    _options$extra = options.extra,
-    extra = _options$extra === void 0 ? {} : _options$extra,
-    _options$breadcrumbs = options.breadcrumbs,
-    breadcrumbs = _options$breadcrumbs === void 0 ? [] : _options$breadcrumbs,
+  var user = options.user,
+    request = options.request,
+    tags = options.tags,
+    extra = options.extra,
+    breadcrumbs = options.breadcrumbs,
     level = options.level,
     restOptions = __rest(options
     // Constructing target request data
     , ["user", "request", "tags", "extra", "breadcrumbs", "level"]);
   // Constructing target request data
-  var payload = Object.assign({
+  var payload = Object.assign(Object.assign(Object.assign({
     platform: basicOptions.platform,
     level: typeof level === 'string' && allowLogLevels.includes(level) ? level : optionalLevel || basicOptions.level,
     server_name: basicOptions.serverName,
     environment: basicOptions.environment,
     release: basicOptions.release,
-    timestamp: new Date().toISOString(),
-    user: Object.assign(Object.assign({}, userOptions), user),
+    timestamp: new Date().toISOString()
+  }, getContext({
+    user: user,
+    request: request,
+    tags: tags,
+    extra: extra,
+    breadcrumbs: breadcrumbs
+  })), {
     sdk: {
       name: sdkName,
       version: sdkVersion
-    },
-    request: deepMerge(getRequestOptions(), request),
-    tags: Object.assign(Object.assign({}, tagOptions), tags),
-    extra: deepMerge(extraOptions, extra),
-    breadcrumbs: getBreadcrumbs(breadcrumbs)
-  }, restOptions);
+    }
+  }), restOptions);
   return {
     url: getAPIAddress(),
     headers: headers,
-    payload: JSON.stringify(payload)
+    payload: serializeEvent(payload)
   };
 }
 /**
@@ -1167,16 +1184,11 @@ function getStoreOptions(options) {
  */
 function getEnvelopeOptions(options) {
   // Deconstruct configuration items that need to be handled independently
-  var _options$user2 = options.user,
-    user = _options$user2 === void 0 ? {} : _options$user2,
-    _options$request2 = options.request,
-    request = _options$request2 === void 0 ? {} : _options$request2,
-    _options$tags2 = options.tags,
-    tags = _options$tags2 === void 0 ? {} : _options$tags2,
-    _options$extra2 = options.extra,
-    extra = _options$extra2 === void 0 ? {} : _options$extra2,
-    _options$breadcrumbs2 = options.breadcrumbs,
-    breadcrumbs = _options$breadcrumbs2 === void 0 ? [] : _options$breadcrumbs2,
+  var user = options.user,
+    request = options.request,
+    tags = options.tags,
+    extra = options.extra,
+    breadcrumbs = options.breadcrumbs,
     _options$type = options.type,
     type = _options$type === void 0 ? 'event' : _options$type,
     level = options.level,
@@ -1185,19 +1197,20 @@ function getEnvelopeOptions(options) {
     restOptions = __rest(options, ["user", "request", "tags", "extra", "breadcrumbs", "type", "level", "event_id"]);
   var headers = {};
   // Constructing target request data
-  var targetPayload = Object.assign({
+  var targetPayload = Object.assign(Object.assign({
     platform: basicOptions.platform,
     level: typeof level === 'string' && allowLogLevels.includes(level) ? level : optionalLevel || basicOptions.level,
     server_name: basicOptions.serverName,
     environment: basicOptions.environment,
     release: basicOptions.release,
-    type: type,
-    user: Object.assign(Object.assign({}, userOptions), user),
-    request: deepMerge(getRequestOptions(), request),
-    tags: Object.assign(Object.assign({}, tagOptions), tags),
-    extra: deepMerge(extraOptions, extra),
-    breadcrumbs: getBreadcrumbs(breadcrumbs)
-  }, restOptions);
+    type: type
+  }, getContext({
+    user: user,
+    request: request,
+    tags: tags,
+    extra: extra,
+    breadcrumbs: breadcrumbs
+  })), restOptions);
   var payloadHeaders = Object.assign({
     sent_at: new Date().toISOString(),
     sdk: {
@@ -1210,7 +1223,7 @@ function getEnvelopeOptions(options) {
   var payloadItem = {
     type: type
   };
-  var payload = JSON.stringify(payloadHeaders) + '\n' + JSON.stringify(payloadItem) + '\n' + JSON.stringify(targetPayload) + '\n';
+  var payload = JSON.stringify(payloadHeaders) + '\n' + JSON.stringify(payloadItem) + '\n' + serializeEvent(targetPayload) + '\n';
   return {
     url: getAPIAddress(),
     headers: headers,
@@ -1221,33 +1234,37 @@ function getEnvelopeOptions(options) {
  * @method Upload logs to the server
  */
 function uploadLog(options) {
-  return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee8() {
-    var requestOptions, url, headers, payload, res;
-    return _regeneratorRuntime().wrap(function _callee8$(_context8) {
-      while (1) switch (_context8.prev = _context8.next) {
+  return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
+    var generation, requestOptions, res;
+    return _regeneratorRuntime().wrap(function _callee4$(_context4) {
+      while (1) switch (_context4.prev = _context4.next) {
         case 0:
+          generation = uploadGeneration;
+          _context4.prev = 1;
           requestOptions = basicOptions.envelope ? getEnvelopeOptions(options) : getStoreOptions(options);
-          url = requestOptions.url;
-          headers = requestOptions.headers;
-          payload = requestOptions.payload; // The uploaded log content exceeds the size limit
-          if (!isOversized(payload)) {
-            _context8.next = 8;
+          _context4.next = 8;
+          break;
+        case 5:
+          _context4.prev = 5;
+          _context4.t0 = _context4["catch"](1);
+          return _context4.abrupt("return", getBadRequestResponse('Could not serialize event'));
+        case 8:
+          if (!isOversized(requestOptions.payload)) {
+            _context4.next = 12;
             break;
           }
           res = getResponseByCode(HTTP_STATUS_PAYLOAY_TOO_LARGE);
           basicOptions.debug && outputMsg(res.message, 'error');
-          return _context8.abrupt("return", Promise.resolve(res));
-        case 8:
-          return _context8.abrupt("return", request(url, {
-            method: 'POST',
-            headers: headers,
-            body: payload
+          return _context4.abrupt("return", Promise.resolve(res));
+        case 12:
+          return _context4.abrupt("return", request(requestOptions, function () {
+            return generation === uploadGeneration;
           }).then(parseResponse)["catch"](parseError));
-        case 9:
+        case 13:
         case "end":
-          return _context8.stop();
+          return _context4.stop();
       }
-    }, _callee8);
+    }, _callee4, null, [[1, 5]]);
   }));
 }
 /**
@@ -1335,16 +1352,22 @@ function captureException(err, options) {
     basicOptions.debug && outputMsg(_errMsg3, 'error');
     return Promise.resolve(getBadRequestResponse(_errMsg3));
   }
-  // Parsing to get the stack
-  var stackFrames = ErrorStackParser.parse(err);
+  // Some browsers and manually created errors provide no parseable stack.
+  var stackFrames;
+  try {
+    stackFrames = ErrorStackParser.parse(err);
+  } catch (_a) {
+    stackFrames = [];
+  }
   var frames = [];
   // Formatting stack information if a stack exists
   if (stackFrames.length > 0) {
     frames = stackFrames.map(function (item) {
+      var filename = (item.fileName || '').split(/[?#]/)[0];
       return {
         "function": item.functionName || '',
-        filename: item.fileName || '',
-        abs_path: item.fileName || '',
+        filename: filename,
+        abs_path: filename,
         lineno: item.lineNumber,
         colno: item.columnNumber,
         in_app: true
@@ -1352,13 +1375,14 @@ function captureException(err, options) {
     });
   }
   var exceptionOption = {
-    values: [{
+    values: [Object.assign({
       type: err.name,
-      value: err.message,
+      value: err.message
+    }, frames.length > 0 && {
       stacktrace: {
         frames: frames
       }
-    }]
+    })]
   };
   // If there is no optional configuration, send directly data.
   if (typeof options === 'undefined') {

@@ -1,55 +1,32 @@
-import type {
-  RequestExternalOptions,
-  CustomResponseError
-} from '../types'
-import {
-  DISABLE_RETRY_HTTP_STATUS_LIST,
-  MAX_RETRIES,
-  RETRY_DELAY
-} from '../constants'
-/**
- * @method Support for retry fetch requests
- */
-export async function fetchWithRetry(url: string, options = {}, externalOptions: RequestExternalOptions = {}) {
-  let retryCount = 0
-  const maxRetries = typeof externalOptions.maxRetries === 'number' ? externalOptions.maxRetries : MAX_RETRIES
-  const retryDelay = typeof externalOptions.retryDelay === 'number' ? externalOptions.retryDelay : RETRY_DELAY
-  /**
-   * @method Fetch with state filtering, data parsing
-   */
-  const fetchPromise = async (): Promise<any> => {
-    return fetch(url, options).then(response => {
-      if (!response.ok) {
-        const error = new Error(`Failed with status ${response.status}`) as CustomResponseError
-        error.status = response.status
-        throw error
-      }
-      return response.json()
-    })
-  }
-  /**
-   * @method Retry request
-   */
-  const retry = async (): Promise<any> => {
-    retryCount++
-    if (retryCount <= maxRetries) {
-      return new Promise(resolve => {
-        setTimeout(() => {
-          // console.log(`Retrying ${url}... (attempt ${retryCount} of ${maxRetries})`)
-          resolve(fetchPromise())
-        }, retryDelay)
-      })
-      .then(retryResult => retryResult)
-      .catch(() => retry())
-    } else {
-      throw new Error(`Max retries (${maxRetries}) exceeded for ${url}`)
-    }
-  }
+import { REQUEST_TIMEOUT } from '../constants'
+import type { UploadRequestOptions } from '../types'
+import { TransportError } from './response'
 
-  return fetchPromise().catch((err: CustomResponseError) => {
-    if (err.status && DISABLE_RETRY_HTTP_STATUS_LIST.includes(err.status)) {
-      throw err
-    }
-    return retry()
+export async function sendFetch({ url, headers, payload }: UploadRequestOptions) {
+  const controller = new AbortController()
+  let received = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new TransportError(500, received ? 'Response body timed out' : 'Request timed out', !received))
+      controller.abort()
+    }, REQUEST_TIMEOUT)
   })
+  try {
+    // Keep the deadline active until the body has also been consumed.
+    const transfer = window.fetch(url, {
+      method: 'POST', headers, body: payload, signal: controller.signal
+    }).then(async res => {
+      // After a 2xx the event may already be stored, even if reading fails.
+      received = true
+      const body = res.ok && res.status !== 204 ? await res.text() : ''
+      return { status: res.status, body }
+    })
+    return await Promise.race([transfer, deadline])
+  } catch (error) {
+    if (error instanceof TransportError) throw error
+    throw new TransportError(500, received ? 'Could not read response body' : 'Network error', !received)
+  } finally {
+    clearTimeout(timer)
+  }
 }
