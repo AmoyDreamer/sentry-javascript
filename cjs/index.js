@@ -260,7 +260,7 @@ var TransportError = /*#__PURE__*/function (_Error) {
     return _this;
   }
   return _createClass(TransportError);
-}( /*#__PURE__*/_wrapNativeSuper(Error));
+}(/*#__PURE__*/_wrapNativeSuper(Error));
 function parseError(err) {
   if (!(err instanceof TransportError) || !err.status) return getInternalServerErrorResponse();
   return {
@@ -824,7 +824,6 @@ var defaultOptions = {
   envelope: true,
   release: '' // Version number, suggested format my-project-name@1.0.0.
 };
-
 var basicOptions = Object.assign({}, defaultOptions);
 var initialized = false;
 var uploadGeneration = 0;
