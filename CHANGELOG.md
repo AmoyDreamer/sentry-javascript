@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- Generate an event ID when omitted and reuse it on retry for both Envelope and Store. Caller-supplied IDs are preserved.
 - Apply a 10-second deadline per attempt. Retry once after one second on eligible network failures and 5xx responses. Never resend after a 2xx or 4xx status, including when the response body fails.
 - Cancel pending retries when uploads are disabled or the DSN changes or becomes invalid. Already sent requests can still complete.
 - Fix CommonJS loading and provide declarations for both module formats. Include the package version in both reporting protocols.
