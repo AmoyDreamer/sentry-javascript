@@ -206,7 +206,7 @@ apply to one capture and leave the saved scope unchanged.
 
 | Option | Meaning |
 | --- | --- |
-| `event_id` | A lowercase UUIDv4 as 32 hexadecimal characters without dashes. Use a fresh ID per event to correlate retries. The SDK puts it in the Envelope header or the Store payload. |
+| `event_id` | Optional lowercase UUIDv4 as 32 hexadecimal characters without dashes. If omitted, the SDK generates a fresh ID per capture. It places the ID in the Envelope header or the Store payload. |
 | `level` | `fatal`, `error`, `warning`, `info` or `debug`. Overrides the scope level. |
 | `message` | A string or a [message object](https://develop.sentry.dev/sdk/foundations/envelopes/event-payloads/message/). Overrides the first argument of `captureMessage`. |
 | `type` | Envelope item type. Defaults to `event`. |
@@ -250,16 +250,18 @@ the HTTP response. It does not guarantee that the event was indexed.
 
 Each attempt has a 10-second deadline including the response body. A network
 failure or timeout before receiving an HTTP status, or a 5xx response, allows
-one retry after one second. The retry reuses the same body and any supplied
-`event_id`. Disabling uploads, invalidating the DSN or changing it cancels
-pending retries, even if the original configuration is restored. In-flight
-requests can still complete.
+one retry after one second. The retry reuses the same body and the same
+`event_id`, whether generated or supplied. Disabling uploads, invalidating
+the DSN or changing it cancels pending retries, even if the original
+configuration is restored. In-flight requests can still complete.
 
 The SDK never retries a 4xx or a 2xx response. A 2xx response with an
 unreadable body or an unsupported acknowledgement can return code `500`
 even if the event was stored. An empty HTTP 200 body returns `500`, while `{}` succeeds.
 If the collector stored an event but the HTTP status never arrived, a retry
-can create a duplicate. Check the collector before resending.
+can still reach it twice. A stable ID helps the collector deduplicate events.
+Check the collector before resending. A separate capture generates a new ID
+unless you supply one.
 
 ## TypeScript Support
 

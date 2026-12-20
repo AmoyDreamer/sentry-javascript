@@ -1232,41 +1232,63 @@ function getEnvelopeOptions(options) {
     payload: payload
   };
 }
+// Sentry expects a lowercase UUIDv4 without dashes.
+function createEventId() {
+  var bytes = new Uint8Array(16);
+  try {
+    window.crypto.getRandomValues(bytes);
+  } catch (_a) {
+    // Keep reporting in older browsers. These IDs are for correlation only.
+    for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = bytes[6] & 0x0f | 0x40;
+  bytes[8] = bytes[8] & 0x3f | 0x80;
+  var hex = '0123456789abcdef';
+  var id = '';
+  for (var _i2 = 0; _i2 < bytes.length; _i2++) {
+    id += hex[bytes[_i2] >> 4] + hex[bytes[_i2] & 0x0f];
+  }
+  return id;
+}
 /**
  * @method Upload logs to the server
  */
 function uploadLog(options) {
   return __awaiter(this, void 0, void 0, /*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-    var generation, requestOptions, res;
+    var generation, requestOptions, event, res;
     return _regeneratorRuntime().wrap(function _callee4$(_context4) {
       while (1) switch (_context4.prev = _context4.next) {
         case 0:
           generation = uploadGeneration;
           _context4.prev = 1;
-          requestOptions = basicOptions.envelope ? getEnvelopeOptions(options) : getStoreOptions(options);
-          _context4.next = 8;
+          // Serialize once per capture so all attempts carry the same ID.
+          event = options.event_id === undefined ? Object.assign(Object.assign({}, options), {
+            event_id: createEventId()
+          }) : options;
+          requestOptions = basicOptions.envelope ? getEnvelopeOptions(event) : getStoreOptions(event);
+          _context4.next = 9;
           break;
-        case 5:
-          _context4.prev = 5;
+        case 6:
+          _context4.prev = 6;
           _context4.t0 = _context4["catch"](1);
           return _context4.abrupt("return", getBadRequestResponse('Could not serialize event'));
-        case 8:
+        case 9:
           if (!isOversized(requestOptions.payload)) {
-            _context4.next = 12;
+            _context4.next = 13;
             break;
           }
           res = getResponseByCode(HTTP_STATUS_PAYLOAY_TOO_LARGE);
           basicOptions.debug && outputMsg(res.message, 'error');
           return _context4.abrupt("return", Promise.resolve(res));
-        case 12:
+        case 13:
           return _context4.abrupt("return", request(requestOptions, function () {
             return generation === uploadGeneration;
           }).then(parseResponse)["catch"](parseError));
-        case 13:
+        case 14:
         case "end":
           return _context4.stop();
       }
-    }, _callee4, null, [[1, 5]]);
+    }, _callee4, null, [[1, 6]]);
   }));
 }
 /**

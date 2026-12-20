@@ -427,6 +427,25 @@ function getEnvelopeOptions(options: SentryCaptureOptions): UploadRequestOptions
     payload: payload
   }
 }
+// Sentry expects a lowercase UUIDv4 without dashes.
+function createEventId(): string {
+  const bytes = new Uint8Array(16)
+  try {
+    window.crypto.getRandomValues(bytes)
+  } catch {
+    // Keep reporting in older browsers. These IDs are for correlation only.
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256)
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = '0123456789abcdef'
+  let id = ''
+  for (let i = 0; i < bytes.length; i++) {
+    id += hex[bytes[i] >> 4] + hex[bytes[i] & 0x0f]
+  }
+  return id
+}
+
 /**
  * @method Upload logs to the server
  */
@@ -434,7 +453,9 @@ async function uploadLog(options: SentryCaptureOptions) {
   const generation = uploadGeneration
   let requestOptions: UploadRequestOptions
   try {
-    requestOptions = basicOptions.envelope ? getEnvelopeOptions(options) : getStoreOptions(options)
+    // Serialize once per capture so all attempts carry the same ID.
+    const event = options.event_id === undefined ? { ...options, event_id: createEventId() } : options
+    requestOptions = basicOptions.envelope ? getEnvelopeOptions(event) : getStoreOptions(event)
   } catch {
     return getBadRequestResponse('Could not serialize event')
   }

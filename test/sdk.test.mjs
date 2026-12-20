@@ -9,7 +9,9 @@ const require = createRequire(import.meta.url)
 const root = dirname(dirname(require.resolve('sentry-javascript')))
 const { version } = JSON.parse(readFileSync(join(root, 'package.json')))
 const dsn = 'https://key@logs.invalid/42'
+const eventID = /^[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$/
 const page = {
+  crypto: globalThis.crypto,
   location: new URL('https://app.invalid/path?ticket=private#private'),
   document: { referrer: 'https://ref.invalid/secret?private=true' },
   navigator: { userAgent: 'test' }
@@ -275,6 +277,8 @@ for (const mode of ['XHR', 'fetch']) {
       const result = await pending
       assert.equal(result.code, final === 200 ? 0 : final)
       assert.equal(calls.length, 2)
+      assert.match(JSON.parse(calls[0].body.split('\n')[0]).event_id, eventID)
+      assert.equal(calls[1].body, calls[0].body)
     })
   }
 
@@ -402,6 +406,46 @@ for (const envelope of [false, true]) {
     assert.doesNotMatch(result.message, /private/)
   })
 
+  test(endpoint + ' generates a fresh event ID per capture without changing the caller options', async () => {
+    sdk.init({ dsn, envelope })
+    const options = Object.freeze({ event_id: undefined })
+    await sdk.captureMessage('same', options)
+    await sdk.captureMessage('same', options)
+    await sdk.captureException(new Error('same'))
+    const ids = calls.map(({ body }) => {
+      const lines = body.split('\n')
+      if (envelope) assert.equal('event_id' in JSON.parse(lines[2]), false)
+      return JSON.parse(lines[0]).event_id
+    })
+    assert.equal(ids.length, 3)
+    for (const id of ids) assert.match(id, eventID)
+    assert.equal(new Set(ids).size, 3)
+    assert.equal(options.event_id, undefined)
+  })
+
+  for (const mode of ['XHR', 'fetch']) {
+    test(endpoint + ' ' + mode + ' reuses the generated event ID after a lost acknowledgement', async t => {
+      t.mock.timers.enable({ apis: ['setTimeout'] })
+      sdk.init({ dsn, envelope })
+      transport(mode, () => {
+        if (calls.length === 1) {
+          if (mode === 'XHR') return { status: 0, interruption: 'onerror' }
+          throw new TypeError('Failed to fetch')
+        }
+        return { content: '{}' }
+      })
+      const pending = sdk.captureMessage('retry')
+      await new Promise(resolve => setImmediate(resolve))
+      t.mock.timers.tick(1000)
+      const result = await pending
+      assert.equal(result.code, 0)
+      assert.equal(result.data, null)
+      assert.equal(calls.length, 2)
+      assert.match(JSON.parse(calls[0].body.split('\n')[0]).event_id, eventID)
+      assert.equal(calls[1].body, calls[0].body)
+    })
+  }
+
   test(endpoint + ' preserves the event ID and body when retrying a network failure', async t => {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     sdk.init({ dsn, envelope })
@@ -420,6 +464,19 @@ for (const envelope of [false, true]) {
     assert.equal(JSON.parse(calls[0].body.split('\n')[0]).event_id, event_id)
   })
 }
+
+test('event IDs remain available when Web Crypto is missing or blocked', async () => {
+  const original = page.crypto
+  try {
+    for (const crypto of [undefined, { getRandomValues() { throw new Error('blocked') } }]) {
+      page.crypto = crypto
+      assert.equal((await sdk.captureMessage('legacy')).code, 0)
+      assert.match(JSON.parse(calls.at(-1).body.split('\n')[0]).event_id, eventID)
+    }
+  } finally {
+    page.crypto = original
+  }
+})
 
 for (const [status, interruption] of [[200, 'ontimeout'], [201, 'onerror'], [413, 'onerror'], [429, 'ontimeout'], [503, 'ontimeout']]) {
   test('XHR retains HTTP ' + status + ' retry policy on ' + interruption, async t => {
@@ -447,7 +504,7 @@ for (const mode of ['XHR', 'fetch']) {
     }
   })
 
-  test(mode + ' accepts an empty JSON object from Relay when there is no event ID', async () => {
+  test(mode + ' accepts an empty JSON object when the response omits the event ID', async () => {
     transport(mode, () => ({ content: '{}' }))
     assert.deepEqual(await sdk.captureMessage('no ID'), { code: 0, data: null, message: '' })
     assert.equal(calls.length, 1)
